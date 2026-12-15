@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Проверка точек</title>
+  <link rel="stylesheet" th:href="@{/static/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{header :: header}"></header>
+
+<table class="layout">
+  <tr>
+    <td class="cell-canvas">
+      <h2>Координатная плоскость</h2>
+      <canvas id="plane" width="400" height="400"></canvas>
+      <p id="click-msg" class="error"></p>
+    </td>
+    <td class="cell-form">
+      <h2>Ввод данных</h2>
+      <form id="point-form" class="form-area" th:action="@{/check}" method="post">
+
+        <p class="field-label">Координата X:</p>
+        <div id="x-group" class="check-group">
+          <label th:each="v : ${xValues}"><input type="radio" name="x" th:value="${v}">[[${v}]]</label>
+        </div>
+
+        <p class="field-label"><label for="y-value">Координата Y (от -3 до 5):</label></p>
+        <input type="text" id="y-value" name="y" placeholder="например, 1.5"
+               autocomplete="off" maxlength="30">
+
+        <p class="field-label">Радиус R:</p>
+        <div id="r-group" class="check-group">
+
+          <label th:each="v : ${rValues}"><input type="checkbox" name="r" th:value="${v}"
+                 th:checked="${v == lastR}">[[${v}]]</label>
+        </div>
+
+        <p id="error-box" class="error"></p>
+        <div class="controls">
+          <button type="submit" class="btn-primary">Проверить</button>
+          <button type="reset" class="btn-secondary">Сбросить</button>
+        </div>
+      </form>
+
+      <div th:if="${last}" class="last-result">
+        Точка ([[${last.x}]]; [[${last.y}]]) при R = [[${last.r}]]:
+        <span th:text="${last.hit} ? 'попадание' : 'промах'"
+              th:class="${last.hit} ? 'hit' : 'miss'"></span>
+      </div>
+      <ul th:if="${errors}" class="error-list">
+        <li th:each="e : ${errors}" th:text="${e}"></li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+<form id="click-form" th:action="@{/check}" method="post" hidden>
+  <input type="hidden" name="x">
+  <input type="hidden" name="y">
+  <input type="hidden" name="r">
+</form>
+
+<table class="results">
+  <caption>Результаты проверок</caption>
+  <thead>
+    <tr><th>X</th><th>Y</th><th>R</th><th>Результат</th>
+        <th>Время запроса</th><th>Время работы, мкс</th></tr>
+  </thead>
+  <tbody id="results-body">
+
+    <tr th:each="p : ${results}"
+        th:data-x="${p.x}" th:data-y="${p.y}" th:data-r="${p.r}" th:data-hit="${p.hit}">
+      <td th:text="${p.x}"></td>
+      <td th:text="${p.y}"></td>
+      <td th:text="${p.r}"></td>
+      <td th:text="${p.hit} ? 'Попадание' : 'Промах'" th:class="${p.hit} ? 'hit' : 'miss'"></td>
+      <td th:text="${p.time}"></td>
+      <td th:text="${p.execMicros}"></td>
+    </tr>
+  </tbody>
+</table>
+
+<script th:src="@{/static/js/check.js}"></script>
+</body>
+</html>

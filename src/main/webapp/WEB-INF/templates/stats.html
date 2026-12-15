@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Статистика</title>
+  <link rel="stylesheet" th:href="@{/static/css/style.css}">
+</head>
+<body>
+
+<header th:replace="~{header :: header}"></header>
+
+<div class="card">
+  <h2>Статистика загруженных точек</h2>
+  <table class="stats">
+    <tr><th>Всего точек</th><td th:text="${total}">0</td></tr>
+    <tr><th>Попаданий</th><td class="hit" th:text="${hits}">0</td></tr>
+    <tr><th>Промахов</th><td class="miss" th:text="${misses}">0</td></tr>
+
+    <tr><th>Последняя очистка</th><td th:text="${lastClear} ?: 'очистки ещё не было'">—</td></tr>
+  </table>
+
+  <div class="controls">
+    <button type="button" id="clear-btn" class="btn-secondary">Очистить все точки</button>
+    <a class="btn-primary" th:href="@{/check}">К проверке точек →</a>
+  </div>
+</div>
+
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <h2>Очистить все точки?</h2>
+    <p>Будут удалены все точки в системе, у всех пользователей. Отменить это нельзя.</p>
+    <form th:action="@{/clear}" method="post">
+      <button type="submit" class="btn-primary">Да, очистить</button>
+      <button type="button" id="cancel-btn" class="btn-secondary">Отмена</button>
+    </form>
+  </div>
+</div>
+
+<script th:src="@{/static/js/stats.js}"></script>
+</body>
+</html>
